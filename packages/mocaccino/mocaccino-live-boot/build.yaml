@@ -46,7 +46,7 @@ steps:
   cp /boot/uefi/loader/entries/mll-x86_64.conf "$entry";
   sed -i -e "s/cdroot/cdroot locale=$loc keymap=$km/" -e "s/^title .*/title MocaccinoOS $name/" "$entry";
   for cfg in /boot/bios/boot/syslinux/syslinux.cfg /boot/syslinux/syslinux.cfg; do
-  printf '\nLABEL %s\n  LINUX  /boot/kernel.xz\n  APPEND cdroot rootdelay=7 locale=%s keymap=%s\n  INITRD /boot/rootfs.xz\n' "$loc" "$loc" "$km" >> "$cfg";
+  printf '\nLABEL %s\n  LINUX  /boot/kernel.xz\n  APPEND cdroot rootdelay=7 vga=ask locale=%s keymap=%s\n  INITRD /boot/rootfs.xz\n' "$loc" "$loc" "$km" >> "$cfg";
   done;
   done
 - >-
