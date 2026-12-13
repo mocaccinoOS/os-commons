@@ -37,20 +37,21 @@ steps:
 - sed -i 's/rootfs.xz/rootfs.xz nomodeset plymouth.enable=0/g' /boot/uefi/loader/entries/mocaccino-safe.conf
 - sed -i 's/MocaccinoOS/MocaccinoOS (safe graphics)/g' /boot/uefi/loader/entries/mocaccino-safe.conf
 
-# Language boot entries, format "locale:keymap:label"
-- |-
-  for l in "pt_BR:br:Português (Brasil)" "es_AR:latam:Español (Latinoamérica)" "es_ES:es:Español (España)" "de_DE:de:Deutsch" "fr_FR:fr:Français" "it_IT:it:Italiano" "zh_CN:us:Chinese"; do
-    loc=${l%%:*}; rest=${l#*:}; km=${rest%%:*}; name=${rest#*:}
-    entry=/boot/uefi/loader/entries/mocaccino-$loc.conf
-    cp /boot/uefi/loader/entries/mll-x86_64.conf "$entry"
-    sed -i -e "s/cdroot/cdroot locale=$loc keymap=$km/" -e "s/^title .*/title MocaccinoOS $name/" "$entry"
-    for cfg in /boot/bios/boot/syslinux/syslinux.cfg /boot/syslinux/syslinux.cfg; do
-      printf '\nLABEL %s\n  LINUX  /boot/kernel.xz\n  APPEND cdroot rootdelay=7 locale=%s keymap=%s\n  INITRD /boot/rootfs.xz\n' "$loc" "$loc" "$km" >> "$cfg"
-    done
-  done
-- |-
+# Language boot entries, format "locale,keymap,label"
+# Folded (>-) so each step stays a single Dockerfile RUN line: keep the indentation equal
+- >-
+  for l in "pt_BR,br,Português (Brasil)" "es_AR,latam,Español (Latinoamérica)" "es_ES,es,Español (España)" "de_DE,de,Deutsch" "fr_FR,fr,Français" "it_IT,it,Italiano" "zh_CN,us,Chinese"; do
+  loc=${l%%,*}; rest=${l#*,}; km=${rest%%,*}; name=${rest#*,};
+  entry=/boot/uefi/loader/entries/mocaccino-$loc.conf;
+  cp /boot/uefi/loader/entries/mll-x86_64.conf "$entry";
+  sed -i -e "s/cdroot/cdroot locale=$loc keymap=$km/" -e "s/^title .*/title MocaccinoOS $name/" "$entry";
   for cfg in /boot/bios/boot/syslinux/syslinux.cfg /boot/syslinux/syslinux.cfg; do
-    printf '\nSAY Languages, type one and press ENTER: pt_BR es_AR es_ES de_DE fr_FR it_IT zh_CN\n' >> "$cfg"
+  printf '\nLABEL %s\n  LINUX  /boot/kernel.xz\n  APPEND cdroot rootdelay=7 locale=%s keymap=%s\n  INITRD /boot/rootfs.xz\n' "$loc" "$loc" "$km" >> "$cfg";
+  done;
+  done
+- >-
+  for cfg in /boot/bios/boot/syslinux/syslinux.cfg /boot/syslinux/syslinux.cfg; do
+  printf '\nSAY Languages, type one and press ENTER: pt_BR es_AR es_ES de_DE fr_FR it_IT zh_CN\n' >> "$cfg";
   done
 - sed -i 's/^timeout 5$/timeout 10/' /boot/uefi/loader/loader.conf
 
