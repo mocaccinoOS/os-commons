@@ -1,6 +1,6 @@
 category: "system"
 name: "entity-apply"
-version: "0.5"
+version: "0.6"
 requires:
   - category: system
     name: entities
