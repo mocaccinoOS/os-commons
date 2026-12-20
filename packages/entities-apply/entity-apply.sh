@@ -18,4 +18,7 @@ if [ -d "/etc/entities/$entity_name/passwd/" ]; then
     for filename in $(ls /etc/entities/$entity_name/passwd); do
         entities apply -f /etc/passwd --safe=true /etc/entities/$entity_name/passwd/$filename
     done
+    if command -v pwconv >/dev/null 2>&1 && [ -e /etc/shadow ]; then
+        pwconv || echo "entity-apply: warning: pwconv failed" >&2
+    fi
 fi
