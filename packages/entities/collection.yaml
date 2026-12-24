@@ -1346,7 +1346,7 @@ packages:
   requires: *requires
 - category: entity
   name: polkitd
-  version: "1"
+  version: "2"
   group: true
   gid: 102
   uid: 102
@@ -2357,7 +2357,7 @@ packages:
   requires: *requires
 - category: entity
   name: greetd
-  version: "4"
+  version: "5"
   group: true
   gid: 396
   uid: 396
